@@ -79,6 +79,7 @@ mvn compile
     2.  Edit
         1.  <module name="global"><param name="coordinateSystem" value="Atlantis"></param></module>
         2.  add CRS in plans module in config
+- Facilities: `<param name="facilitiesSource" value="none" />` - add a facility source
 
 ## Run Simulation (1st test)
 
