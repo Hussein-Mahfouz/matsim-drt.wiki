@@ -1,0 +1,88 @@
+I will make these notes as I go long, mainly for my own reference in the future
+
+# Create Repo
+
+## Install Maven
+
+there are two options - as shown here: https://phoenixnap.com/kb/install-maven-on-ubuntu
+
+1.  using apt
+2.  installing manually (follow the instructions in the link)
+
+## Create Maven Project in VSCODE
+
+1.  Ensure you have "Extension Pack for Java"
+2.  Ctrl + Shift + p           -> Maven: New Project
+3.  Add Group.Id and Artifact.id
+    1.  Group id was com.hussein.mahfouz
+
+### Structure of repo
+
+- folder (artifact.id) as the root directory: https://github.com/jibeproject/matsim-jibe
+- multiple maven projects in one repo: https://github.com/eqasim-org/eqasim-java
+
+You can run python through maven. Better to have python in seperate root folder for dependancy management etc
+
+## Edit pom.xml
+
+Add dependancies under `<dependencies>` section.
+
+## Compile
+
+```bash
+\# Navigate to the project directory
+cd /path/to/your/project
+
+\# Clean the project
+mvn clean
+
+\# Compile the project
+mvn compile
+```
+
+# Prepare Transport Supply
+
+* PT2MATSim wiki: https://github.com/matsim-org/pt2matsim/wiki
+* Create a wrapper class for each class you want to use from pt2matsim (`Osm2MultimodalNetwork`, `Gtfs2TransitSchedule`, `CreateDefaultPTMapperConfig`)
+    * Example [link](https://github.com/Hussein-Mahfouz/matsim-drt/blob/396da197260fc6c38894d3139ab5786176855ffe/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/pt2matsim/RunOSMConverter.java#L1-L11)
+
+# Prepare Transport Demand
+
+* This is your activity-based model. I am using the one I created here: https://github.com/Urban-Analytics-Technology-Platform/acbm
+* Sample the population:
+    
+
+
+# Run Simulation (1st Iteration)
+
+- you can run simulation with current input data (plans + network + pt mapped)
+- try to run a matsim simulaiton without mode choice (rerouting only). This will test that network is ok
+- Use simuntu via to check PT supply
+
+
+## Config
+
+- Generate a matsim config file
+- Remove the code below and then set simulate PT = TRUE
+- Edit the following modules (all relative paths to the config)
+    1.  transit
+    2.  network
+    3.  plans   
+- For each activity add a parameter set. See [here](https://github.com/matsim-org/matsim-example-project/blob/1f18869c2be8e070b046ea48ed7d1a14f7730445/scenarios/equil/config.xml#L40-L53). Some values can be kept as "undefined" (the default)    
+- Replanning strategy    
+    1.  On MATSim libs repository, you can see configs of different scenarios (with different replanning strategies)
+    2.  Copy reroute strategy from here: https://github.com/matsim-org/matsim-libs/blob/72b849e755d4c6c3131be5c4b31be62ce1b5d7eb/examples/scenarios/siouxfalls-2014/config_default.xml#L111
+    3.  ==Only use reroute for now==
+- Edit output directory
+- CRS    
+    1.  Edit CRS in plams.xml OR try using existing CRS and see if matsim does conversion
+    2.  Edit
+        1.  <module name="global"><param name="coordinateSystem" value="Atlantis"></param></module>
+        2.  add CRS in plans module in config
+
+## Run Simulation (1st test)
+
+To Run:
+1.  check [RunSimulation](https://github.com/eqasim-org/eqasim-java/blob/60520f109cb0c60a2433b4e3554e3e46a72ecc8b/ile_de_france/src/main/java/org/eqasim/ile_de_france/RunSimulation.java#L16) in IleDeFrance
+    1. comment out line 29, 30 and 42
+
