@@ -49,7 +49,10 @@ mvn compile
 # Prepare Transport Demand
 
 * This is your activity-based model. I am using the one I created here: https://github.com/Urban-Analytics-Technology-Platform/acbm
-* Sample the population:
+* The crs should match the transport supply crs and should be a projected crs. Don't rely on matsim for crs conversion
+
+## Sample the population: 
+* See code [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/sample/CreatePopulationSample)
     
 
 
@@ -60,26 +63,30 @@ mvn compile
 - Use simuntu via to check PT supply
 
 
-## Config
+## Prepare Config
 
-- Generate a matsim config file
+- Generate a matsim config file. See [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/RunCreateDefaultConfig.java)
 - Remove the code below and then set simulate PT = TRUE
 - Edit the following modules (all relative paths to the config)
     1.  transit
     2.  network
     3.  plans   
-- For each activity add a parameter set. See [here](https://github.com/matsim-org/matsim-example-project/blob/1f18869c2be8e070b046ea48ed7d1a14f7730445/scenarios/equil/config.xml#L40-L53). Some values can be kept as "undefined" (the default)    
+
+- activityParams
+
+    - For each activity add a parameter set. See [here](https://github.com/matsim-org/matsim-example-project/blob/1f18869c2be8e070b046ea48ed7d1a14f7730445/scenarios/equil/config.xml#L40-L53). Some values can be kept as "undefined" (the default)    
+    - These are only relevant to scoring. They are not used when relying on DCM, but MATSim expects them to exist in the config
 - Replanning strategy    
     1.  On MATSim libs repository, you can see configs of different scenarios (with different replanning strategies)
     2.  Copy reroute strategy from here: https://github.com/matsim-org/matsim-libs/blob/72b849e755d4c6c3131be5c4b31be62ce1b5d7eb/examples/scenarios/siouxfalls-2014/config_default.xml#L111
-    3.  ==Only use reroute for now==
+    3.  Only use reroute for now
 - Edit output directory
-- CRS    
-    1.  Edit CRS in plams.xml OR try using existing CRS and see if matsim does conversion
-    2.  Edit
-        1.  <module name="global"><param name="coordinateSystem" value="Atlantis"></param></module>
-        2.  add CRS in plans module in config
-- Facilities: `<param name="facilitiesSource" value="none" />` - add a facility source
+- CRS:
+    - Do not rely on MATSim for crs conversion. All inputs should be in the same projected crs 
+    - Edit `<module name="global"><param name="coordinateSystem" value="Atlantis"></param></module>` and change it to your CRS. This is not necessary
+- Facilities: `<param name="facilitiesSource" value="none" />` - see: https://github.com/Hussein-Mahfouz/matsim-drt/issues/8
+- transitRouter
+    - `directWalkFactor` should be set to a high number (e.g. 5) - explanation: walking should be decided by mode choice, not by the router
 
 ## Run Simulation (1st test)
 
