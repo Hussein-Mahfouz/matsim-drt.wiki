@@ -105,6 +105,12 @@ To Run:
     - Replanning (with new strategies)
 4. Add vehicles file and point to it in the config. Eqasim needs a vehicle id for each NetworkMode. This should be provided in a file. It is used mainly for emmisions modelling, but needs to be provided anyway. See this issue: https://github.com/Hussein-Mahfouz/matsim-drt/issues/12 for how to create the file and edit the config
 
+### Useful config parameters
+
+- tripConstraints::Shapefile - a shapefile that shows where a mode can operate. 
+    - you should add tripConstraint:ShapeFile parameterset for each mode, or specify multiple modes in the same parameterset if they will use the same shapefile
+- eqasim::crossingPenalty: MATSim does not have traffic lights and intersection delays. Specify a value here so that speeds are not too fast. It will add that value every time an intersection is crossed
+
 ## Implementing Discrete Choice
 
 - See steps in https://github.com/Hussein-Mahfouz/matsim-drt/issues/16
