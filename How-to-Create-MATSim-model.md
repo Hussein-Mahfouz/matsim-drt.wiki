@@ -45,6 +45,7 @@ mvn compile
 * PT2MATSim wiki: https://github.com/matsim-org/pt2matsim/wiki
 * Create a wrapper class for each class you want to use from pt2matsim (`Osm2MultimodalNetwork`, `Gtfs2TransitSchedule`, `CreateDefaultPTMapperConfig`)
     * Example [link](https://github.com/Hussein-Mahfouz/matsim-drt/blob/396da197260fc6c38894d3139ab5786176855ffe/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/pt2matsim/RunOSMConverter.java#L1-L11)
+* The default pt2matsim OSMConverter config only considers main modes (car, pt). If you want to include other modes in your simulation (e.g. car_passenger), then you need to add them as done [here](https://github.com/Hussein-Mahfouz/matsim-drt/commit/dd6c22625c2acf5df075ffa01fded2316846ea62)
 
 # Prepare Transport Demand
 
