@@ -112,6 +112,9 @@ To Run:
     - you should add tripConstraint:ShapeFile parameterset for each mode, or specify multiple modes in the same parameterset if they will use the same shapefile
 - eqasim::crossingPenalty: MATSim does not have traffic lights and intersection delays. Specify a value here so that speeds are not too fast. It will add that value every time an intersection is crossed
 
+### Adding more modes
+If modes (such as car_passenger, taxi) have been added to the network and exist in the plans.xml, they should also be added as allowable modes [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/961f0fe07f118ca0bf9bc22803f56abf1741df17/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/LeedsModeAvailability.java)
+
 ## Implementing Discrete Choice
 
 - See steps in https://github.com/Hussein-Mahfouz/matsim-drt/issues/16
