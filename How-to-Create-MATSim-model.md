@@ -47,6 +47,7 @@ mvn compile
     * Example [link](https://github.com/Hussein-Mahfouz/matsim-drt/blob/396da197260fc6c38894d3139ab5786176855ffe/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/pt2matsim/RunOSMConverter.java#L1-L11)
 * The default pt2matsim OSMConverter config only considers main modes (car, pt). If you want to include other modes in your simulation (e.g. car_passenger), then you need to add them as done [here](https://github.com/Hussein-Mahfouz/matsim-drt/commit/dd6c22625c2acf5df075ffa01fded2316846ea62)
 * These modes should also be in the modesToKeepOnCleanup, see [here](https://github.com/Hussein-Mahfouz/matsim-drt/pull/18/commits/bfd83cb8a6978ef32b5a622949adf2c86bb69260)
+* After running `Gtfs2TransitSchedule`, check the vehicles_unmapped file. It has capacity of different vehicle types. These are obtained from google. see [here](https://github.com/matsim-org/pt2matsim/blob/2d895e25b85cd9bed42d544e81ae1cc27982ace3/src/main/java/org/matsim/pt2matsim/gtfs/lib/GtfsDefinitions.java#L248). If you need to change any manually, you can do so by editing the xml file. For example, I am not sure if `Coach Service` should map onto rail and hve 400 seats
 
 # Prepare Transport Demand
 
