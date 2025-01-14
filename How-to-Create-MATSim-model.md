@@ -121,4 +121,22 @@ If modes (such as car_passenger, taxi) have been added to the network and exist 
 
 - See steps in https://github.com/Hussein-Mahfouz/matsim-drt/issues/16
 
+# Adding DRT
+
+I am following the instruction in the eqasim library for DRT. See the documentation [here](https://github.com/eqasim-org/eqasim-java/blob/develop/docs/on_demand_mobility.md)
+
+## Step 1: Create DRT vehicle fleet (or multiple)
+
+* `CreateDRTVehicles` is used to create vehicles and add them at initial positions in the network
+
+* Implementation
+    * a: Create a wrapper class to run it (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/24-add-basic-drt/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/drt/RunCreateDrtVehicles.java))
+   * b: Use a bash script to run it multiple times with different configurations (if you want different fleets in different areas). See example [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/24-add-basic-drt/matsim-leeds/bash/CreateDrtVehicles.sh)
+
+* Notes on configuration 
+    * Check the arguments you can pass [here](https://github.com/eqasim-org/eqasim-java/blob/38a4c7ac93d06cd911890677977ab955d74bcdb1/core/src/main/java/org/eqasim/core/simulation/modes/drt/utils/CreateDrtVehicles.java#L28-L31), and a description of the parameters [here](https://github.com/eqasim-org/eqasim-java/blob/develop/docs/on_demand_mobility.md#createdrtvehicles). some are missing
+* Notes on parameters
+    * Shapefile polygon should be one contiguous polygon. It cannot be disconnected polygons
+    * You can use `serviceBeginTime` and `ServiceEndTime` to create multiple fleets that operate in the same area at different times of day. For example, if the service area has 40 vehicles from 8am - 11am, and then 20 vehicles from 11am - 2pm, this can be configured by creating a different drt xml file for each. You would only change the time parameters and the `vehiclesNumber` parameter
+
 
