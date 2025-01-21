@@ -121,9 +121,9 @@ If modes (such as car_passenger, taxi) have been added to the network and exist 
 
 - See steps in https://github.com/Hussein-Mahfouz/matsim-drt/issues/16
 
-# Adding DRT
+# Adding Basic DRT
 
-I am following the instruction in the eqasim library for DRT. See the documentation [here](https://github.com/eqasim-org/eqasim-java/blob/develop/docs/on_demand_mobility.md)
+I am following the instruction in the eqasim library for DRT. See the documentation [here](https://github.com/eqasim-org/eqasim-java/blob/develop/docs/on_demand_mobility.md). I will go through the steps of adding a basic DRT service (not a feeder), and then go through the feeder. This is because the feeder builds on the basic implementation.
 
 ## Step 1: Create DRT vehicle fleet (or multiple)
 
@@ -138,5 +138,51 @@ I am following the instruction in the eqasim library for DRT. See the documentat
 * Notes on parameters
     * Shapefile polygon should be one contiguous polygon. It cannot be disconnected polygons
     * You can use `serviceBeginTime` and `ServiceEndTime` to create multiple fleets that operate in the same area at different times of day. For example, if the service area has 40 vehicles from 8am - 11am, and then 20 vehicles from 11am - 2pm, this can be configured by creating a different drt xml file for each. You would only change the time parameters and the `vehiclesNumber` parameter
+
+## Step 2: Adapt config for Drt
+
+- `AdaptConfigForDrt` is used to edit the config so that it works with the eqasim DRT extension
+
+- Implementation
+    - Create wrapper class around `AdaptConfigForDrt` (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/24-add-basic-drt/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/drt/RunAdaptConfigForDrt.java)
+    - Run it using a bash script (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/24-add-basic-drt/matsim-leeds/bash/AdaptConfigForDrt.sh)
+
+### Step 3: Add to Mode Choice Module
+
+- **Mode Choice components**
+    - Add a cost model for Drt
+        - Add DRT cost parameters to `LeedsCostParameters`
+        - Create `LeedsDrtCostModel`
+    - Add a utility module
+        - Add drt parameters to `LeedsModeParameters` (I have used PT values for now)
+        - Create `LeedsDrtUtilityEstimator`
+- **ModeAvailability**
+    
+    - Keep `LeedsModeAvailability` as is
+    - Create `LeedsDrtModeAvailability`. This uses LeedsModeAvailability and adds Drt as an available mode for people that have walk in their available modes
+    - There is also a default [DrtModeAvailabilityWrapper] https://github.com/eqasim-org/eqasim-java/blob/38a4c7ac93d06cd911890677977ab955d74bcdb1/core/src/main/java/org/eqasim/core/simulation/modes/drt/mode_choice/DrtModeAvailabilityWrapper.java#L13
+
+## Step 4: Run the simulation
+
+- Create `LeedsDrtModule` (same as corsica). This sets up the necessary components for DRT simulation, including utility estimators, cost models, and predictors
+    - Add LeedsDrtModeAvailability to `LeedsDrtModule`
+- Create [RunDMCSimulationDrt](https://github.com/Hussein-Mahfouz/matsim-drt/blob/24-add-basic-drt/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/RunDMCSimulationDRT.java) to run the simulation
+
+# Adding Feeder DRT
+
+Use the same DRT fleet created above
+
+## Step 2: Adapt config for Feeder Drt
+
+- `AdaptConfigForFeederDrt` takes a config created by AdaptConfigForDrt, and edits it to work with FeederDrt. 
+
+- Implementation
+    - Create wrapper class around `AdaptConfigForFeederDrt`
+    - Run it using a bash script 
+
+## Step 3: 
+
+- ModeAvailability
+- Utility Estimator: `DefaultFeederDrtUtilityEstimator`
 
 
