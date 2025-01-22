@@ -180,9 +180,33 @@ Use the same DRT fleet created above
     - Create wrapper class around `AdaptConfigForFeederDrt`
     - Run it using a bash script 
 
-## Step 3: 
+## Step 3: Update ModeAvailability
 
-- ModeAvailability
-- Utility Estimator: `DefaultFeederDrtUtilityEstimator`
+In LeedsModeChoiceModule
 
+- Add the `FeederDrtModeAvailabilityWrapper` to the `LeedsModeChoiceModule` as a wrapper around the pre-existing ModeAvailability (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/fa5d336e9c3df4fbe82010661a8ca5eb033ef6bd/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/LeedsModeChoiceModule.java#L107-L111)
+
+- Give the mode availability a name (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/fa5d336e9c3df4fbe82010661a8ca5eb033ef6bd/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/LeedsModeChoiceModule.java#L41))
+- bind it to the FeederDrtModeAvailabilityWrapper class (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/fa5d336e9c3df4fbe82010661a8ca5eb033ef6bd/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/LeedsModeChoiceModule.java#L65))
+
+## Step 4: Utility Estimation
+
+### Option A: To use the DefaultFeederDrtUtilityEstimator class
+
+#### Step 1: Edit the LeedsModeChoiceModule
+- Give the utility estimator a name (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/fa5d336e9c3df4fbe82010661a8ca5eb033ef6bd/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/LeedsModeChoiceModule.java#L55))
+- bind it to the DefaultFeederDrtUtilityEstimator class (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/fa5d336e9c3df4fbe82010661a8ca5eb033ef6bd/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/LeedsModeChoiceModule.java#L80))
+#### Step 2: Edit LeedsDrtModule
+- bind utility estimator for feederDRT to the specified estimator (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/fa5d336e9c3df4fbe82010661a8ca5eb033ef6bd/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/drt/LeedsDrtModule.java#L46))
+#### Step 3: Edit the config
+- edit eqasim::estimator for all feeder DRTs to DefaultFeederDrtUtilityEstimator (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/fa5d336e9c3df4fbe82010661a8ca5eb033ef6bd/matsim-leeds/src/main/resources/config_simulation_dmc_drt_feeder.xml#L248-L251))
+
+
+### Option B: Create your own FeederDrtUtilityEstimatror class 
+- Create my own LeedsPtDrtUtilityEstimator
+    - Use both pt and drt predictors to get trip attributes
+    - Calculate Utility based on how much each mode is used in a trip (similar to utility based on bus + rail)
+- Question: Will the router return trips that use both PT and DRT? Which part of the config allows this combination to happen?
+    - Is it multimodeFeederDrt::accessEgressModeName? (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/fa5d336e9c3df4fbe82010661a8ca5eb033ef6bd/matsim-leeds/src/main/resources/config_simulation_dmc_drt_feeder.xml#L500))
+    - If that is the case, do I need to specify this mode name (drtA / drtB) when writing my utility estimator? Or can I just use "drt"?
 
