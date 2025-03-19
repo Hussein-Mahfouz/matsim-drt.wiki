@@ -8,5 +8,8 @@
 - a. createPopulationSample
     
 ## 3. Person vehicles
-- a. networkvehicleinserter 
+- a. networkVehicleInserter 
+
+Useful bash script to run 2 and 3 for different population samples: 0_create_pop_sample.sh
+
   
