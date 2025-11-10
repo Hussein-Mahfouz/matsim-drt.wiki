@@ -7,8 +7,8 @@ I am following the instruction in the eqasim library for DRT. See the documentat
 * `CreateDRTVehicles` is used to create vehicles and add them at initial positions in the network
 
 * Implementation
-    * a: Create a wrapper class to run it (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/24-add-basic-drt/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/drt/RunCreateDrtVehicles.java))
-   * b: Use a bash script to run it multiple times with different configurations (if you want different fleets in different areas). See example [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/24-add-basic-drt/matsim-leeds/bash/CreateDrtVehicles.sh)
+    * a: Create a wrapper class to run it (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/drt/RunCreateDrtVehicles.java))
+   * b: Use a bash script to run it multiple times with different configurations (if you want different fleets in different areas). See example [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/bash/PrepareDrt/CreateDrtVehicles.sh)
 
 * Notes on configuration 
     * Check the arguments you can pass [here](https://github.com/eqasim-org/eqasim-java/blob/38a4c7ac93d06cd911890677977ab955d74bcdb1/core/src/main/java/org/eqasim/core/simulation/modes/drt/utils/CreateDrtVehicles.java#L28-L31), and a description of the parameters [here](https://github.com/eqasim-org/eqasim-java/blob/develop/docs/on_demand_mobility.md#createdrtvehicles). some are missing
