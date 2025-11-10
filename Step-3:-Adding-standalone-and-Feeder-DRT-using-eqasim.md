@@ -21,8 +21,8 @@ I am following the instruction in the eqasim library for DRT. See the documentat
 - `AdaptConfigForDrt` is used to edit the config so that it works with the eqasim DRT extension
 
 - Implementation
-    - Create wrapper class around `AdaptConfigForDrt` (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/24-add-basic-drt/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/drt/RunAdaptConfigForDrt.java)
-    - Run it using a bash script (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/24-add-basic-drt/matsim-leeds/bash/AdaptConfigForDrt.sh)
+    - Create wrapper class around `AdaptConfigForDrt` (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/drt/RunAdaptConfigForDrt.java))
+    - Run it using a bash script (see [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/bash/PrepareDrt/AdaptConfigForDrt.sh))
 
 ## Step 3: Add to Mode Choice Module
 
