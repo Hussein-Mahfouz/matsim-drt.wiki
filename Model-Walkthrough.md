@@ -70,7 +70,7 @@ This is useful if you want to:
 
 - See here: https://github.com/Hussein-Mahfouz/matsim-drt/wiki/Step-1:-Building-a-simple-MATSim-model#prepare-transport-demand
 - If you want to use your own pipeline, make sure that the individuals in your populaiton have all the attributes necessary for the mode choice model. Alternatively, edit the mode choice model. Here are the variables that are used:
-    - Person specific variables: See (LeedsPersonVariables)[https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/utilities/variables/LeedsPersonVariables.java]
+    - Person specific variables: See [LeedsPersonVariables](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/utilities/variables/LeedsPersonVariables.java)
     - Spatial variables: See [LeedsSpatialVariables](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/utilities/variables/LeedsSpatialVariables.java)
 
 #### Preparing transport supply
@@ -102,7 +102,7 @@ Once you have the data in place, you can run the simulation. You can do so with 
 
 #### Option 1: no-DRT (baseline) — recommended first step
 - Use the non-DRT run class + non-DRT config:
-  - Entry class: (RunDMCSimulation)[https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/RunDMCSimulation.java] (uses [LeedsModeChoiceModuleBasic](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/LeedsModeChoiceModuleBasic.java))
+  - Entry class: [RunDMCSimulation](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/RunDMCSimulation.java) (uses [LeedsModeChoiceModuleBasic](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/LeedsModeChoiceModuleBasic.java))
   - Config example: `config_simulation_dmc.xml` (a config without DRT parameters)
 - How to run locally (pattern)
   - Either via the packaged JAR:
