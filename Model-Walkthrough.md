@@ -110,7 +110,8 @@ Once you have the data in place, you can run the simulation. You can do so with 
   - Or using provided bash scripts adapted for local runs. Example (adapt cluster script to local):
     - matsim-leeds/bash/2_run_scenarios_cluster_no_drt.sh 
 
-5) Run: with DRT
+#### Option 2: Run with DRT
+
 - Use the DRT run class + DRT-enabled config:
   - Entry class: [RunDMCSimulationDRT](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/RunDMCSimulationDRT.java) (uses [LeedsModeChoiceModule](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/LeedsModeChoiceModule.java) which loads DRT components)
   - Config example: `config_simulation_dmc_drt_all_200_feeder.xml`
