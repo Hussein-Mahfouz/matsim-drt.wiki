@@ -153,12 +153,80 @@ If you want to change the mode choice model (I recommend you read the documentai
 ### Handling waiting times
 - Reference: Grace Kagho — thesis Chapter 3: https://www.research-collection.ethz.ch/entities/publication/d42a5e1f-6b5d-456d-aa11-64137775735c
 - In each iteration, the wait times per time bin are extracted, and used in the next iteration. This allows a more realistic estimate of expected waiting time. This is currently implemented by default. See here: https://github.com/Hussein-Mahfouz/matsim-drt/pull/54
-### Handling rejection rates
-- Reference: Control-based integration of rejection rates: https://hal.science/hal-04050029v1
-- DRT rejection rates can remain high if DRT utility does not reflect actual waiting time or feasibility of a vehicle accepting the request. The paper above proposes adding a penalty in the DRTUtility that adjusts the attractiveness of the DRT service so that the observed rejection rate in the simulation matches a desired target rejection rate. This penalty changes at each iteration
-- The method can be enabled/disabled, and the user can specify a target rejection rate in the run script. 
-    - PR: https://github.com/Hussein-Mahfouz/matsim-drt/pull/56
-    - Example run script: See [here](https://github.com/Hussein-Mahfouz/matsim-drt/blob/647e3ab3b47c65db5564a422919448f4ab00743d/matsim-leeds/bash/2_run_scenarios_local.sh#L41-L44)
 
----
+### Handling rejection rates
+
+Two mechanisms are implemented and can be used together or separately:
+
+#### 1. Individual-Level Rejection Constraint (USE_REJECTION_CONSTRAINT)
+
+This is the constraint applied in eqasim (see [here](https://github.com/eqasim-org/eqasim-java/tree/dcad1ede53ab66c4b1d2dc5abfe3356f3b8b8bbc/examples/src/main/java/org/eqasim/examples/corsica_drt/rejections)), but with a slight modification (see Modification below)
+
+**Purpose:** Probabilistically filters DRT availability during mode choice based on each person's historical rejection experience.
+
+**How it works:**
+
+- Tracks **cumulative per-person rejection history** across all iterations (requests and rejections)
+- During replanning, calculates rejection probability for each person using **Bayesian smoothing**:
+    - Prior: 10 virtual attempts with 1 rejection → 10% baseline rejection probability
+    - Posterior: (priorRejections + observedRejections) / (priorRequests + observedRequests)
+- **Grace period:** DRT remains available until person has ≥3 attempts (configurable via --min-attempts)
+- After grace period: person has rejectionProbability chance of DRT being filtered out of available modes
+- Mimics real-world behavior: "I've been rejected multiple times, so I won't even try DRT today"
+
+**Implementation:**
+
+- [RejectionConstraint](https://github.com/Hussein-Mahfouz/matsim-drt/blob/55-integrate-rejection-rates-into-demand-estimation/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/drt/rejections/RejectionConstraint.java): DMC trip constraint that blocks DRT probabilistically
+- [RejectionTracker](https://github.com/Hussein-Mahfouz/matsim-drt/blob/aeac63c4bab41bf7b243ead39b4f2a7f44771520/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/drt/rejections/RejectionTracker.java#L22): Tracks cumulative per-person statistics
+- Parameters: --prior-requests, --prior-rejections, --min-attempts
+
+**Modification:**
+
+As far as I can tell, the default implementation in eqasim computes rejection Probability = rejections / offers (or rejections / attempts) with no prior or decay. So a single rejection on the first attempt makes the probability 1.0 and will exclude DRT permanently (it will not be available in the next iteration, so there won't be another attempt to request DRT, and the rejection probability will stay 100%). I think this is too rigid, and could lead to an underestimation of DRT demand. To relax it, I applied the smoothing technique described above. The table below shows the effect of this technique:
+
+Le's say we have:
+--prior-requests: 10
+--prior-rejections: 1
+
+| **Experience** | **Without Smoothing** | **Problem** | **With Smoothing** | **Benefit** |
+| --- | --- | --- |--- | --- | 
+| 0 attempts | 0/0 = undefined | No default assumption |  (1+0)/(10+0) = **10%** | Realistic baseline, not 0% |
+| 1 attempt, 1 rejection | 1/1 = **100%** | Permanent DRT ban after single rejection | (1+1)/(10+1) = **18%** | No permanent ban! |
+| 2 attempts, 2 rejections | 2/2 = **100%** | Still banned forever | (1+2)/(10+2) = **25%** | Gradual increase |
+
+
+**Grace period (MIN_ATTEMPTS=3)** ensures people try DRT at least 3 times before constraint applies, preventing prior from blocking first-time users.
+
+**Configuration Parameters**
+
+```bash
+- --use-rejection-constraint \\ (true/false) - Enable/disable
+- --prior-requests \\ (default: 10) - Virtual prior attempts
+- --prior-rejections \\ (default: 1) - Virtual prior rejections (10% base rate)
+- --min-attempts \\ (default: 3) - Grace period attempts before constraint applies
+```
+
+#### 2. Global-Level Rejection Penalty (ENABLE_REJECTION_PENALTY)
+
+**Purpose:** Adjusts DRT utility to target a specific **mode-level rejection rate** (e.g., 5%). **The method is taken directly from the paper**: [Control-based integration of rejection rates into endogenous demand ride-pooling simulations](https://hal.science/hal-04050029v1)
+
+**How it works:**
+
+- Tracks **per-iteration per-mode rejection rates** (I have tried to implement it so that it applies to different DRT fleets (e.g. drtInner, drtNE, drtNW, etc.)
+- At each iteration end, compares actual vs. target rejection rate
+- Updates utility penalty using **proportional control**:
+    
+    - [newPenalty = oldPenalty - controllerGain × (actualRate - targetRate)](https://github.com/Hussein-Mahfouz/matsim-drt/blob/aeac63c4bab41bf7b243ead39b4f2a7f44771520/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/drt/rejections/DrtPenaltyController.java#L80)
+    - Only increases penalty if `actualRate > targetRate`
+- Next iteration: penalty is applied to DRT utility (U_drt = baseUtility + β_penalty × penalty). See [DrtUtilityEstimator](https://github.com/Hussein-Mahfouz/matsim-drt/blob/aeac63c4bab41bf7b243ead39b4f2a7f44771520/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/utilities/estimators/LeedsDrtUtilityEstimator.java#L79) 
+- Gradually converges actual rejection rate toward target
+- Parameters: --enable-rejection-penalty, --target-rejection-rate, --controller-gain
+
+**Configuration Parameters**
+
+```bash
+- --enable-rejection-penalty \\ (true/false) - Enable/disable
+- --target-rejection-rate \\ (default: 0.05) - Target rejection rate per mode
+- --controller-gain \\ (default: 1.0) - Proportional gain for penalty updates
+```
 
