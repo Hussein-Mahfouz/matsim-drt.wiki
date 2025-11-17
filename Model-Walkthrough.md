@@ -104,11 +104,11 @@ Once you have the data in place, you can run the simulation. You can do so with 
 - Use the non-DRT run class + non-DRT config:
   - Entry class: [RunDMCSimulation](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/RunDMCSimulation.java) (uses [LeedsModeChoiceModuleBasic](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/LeedsModeChoiceModuleBasic.java))
   - Config example: `config_simulation_dmc.xml` (a config without DRT parameters)
-- How to run locally (pattern)
-  - Either via the packaged JAR:
-    - java -Xmx6G -jar target/<matsim-leeds-...>.jar path/to/config_simulation_dmc.xml
-  - Or using provided bash scripts adapted for local runs. Example (adapt cluster script to local):
+- How to run locally
+  - Recommended: using provided bash scripts adapted for local runs. Example (adapt cluster script to local):
     - matsim-leeds/bash/2_run_scenarios_cluster_no_drt.sh 
+  - Alternatively: via the packaged JAR:
+    - java -Xmx6G -jar target/<matsim-leeds-...>.jar path/to/config_simulation_dmc.xml
 
 #### Option 2: Run with DRT
 
