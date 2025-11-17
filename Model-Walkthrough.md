@@ -69,7 +69,7 @@ This is useful if you want to:
 #### Preparing transport demand
 
 - See here: https://github.com/Hussein-Mahfouz/matsim-drt/wiki/Step-1:-Building-a-simple-MATSim-model#prepare-transport-demand
-- If you want to use your own pipeline, make sure that the individuals in your populaiton have all the attributes necessary for the mode choice model. Alternatively, edit the mode choice model. Here are the variables that are used:
+- If you want to use your own pipeline, make sure that the individuals in your population have all the attributes necessary for the mode choice model. Alternatively, edit the mode choice model. Here are the variables that are used:
     - Person specific variables: See [LeedsPersonVariables](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/utilities/variables/LeedsPersonVariables.java)
     - Spatial variables: See [LeedsSpatialVariables](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/utilities/variables/LeedsSpatialVariables.java)
 
