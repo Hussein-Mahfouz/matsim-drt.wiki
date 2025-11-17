@@ -123,7 +123,7 @@ Once you have the data in place, you can run the simulation. You can do so with 
 
 ## What can I change?
 
-High-level tunables and where to look. Many parameters appear in XML config(s), DRT operator files, or Java classes implementing cost/utility functions.
+High-level tunables and where to look. Many parameters appear in XML config(s), DRT operator files, or Java classes implementing cost/utility functions. Below is a list of some of the things you can edit:
 
 ### Mode-choice parameters
 
