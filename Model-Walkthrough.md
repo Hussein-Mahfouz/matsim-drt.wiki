@@ -130,12 +130,9 @@ High-level tunables and where to look. Many parameters appear in XML config(s), 
 If you want to change the mode choice model (I recommend you read the documentaiton of the `discrete-mode-choice` contrib in MATSim), you will need to change:
 
 - 1) Parameters: See [LeedsCostParameters](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/parameters/LeedsCostParameters.java) and [LeedsModeParameters](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/parameters/LeedsModeParameters.java)
-  - Utility components: marginal utilities for in-vehicle travel time, waiting time, walking.
-  - Value of travel time savings / marginal utility of money.
-  - Alternative-specific constants for modes.
-  - Where to edit:
-    - Mode-choice / eqasim parameter files (look for mode choice properties in `src/main/resources/` or code under `src/`).
-    - Mode choice modules: `LeedsModeChoiceModule` and `LeedsModeChoiceModuleBasic`.
+  - MNL utility components: they are taken from [this paper](https://www.sciencedirect.com/science/article/pii/S0965856422002208)
+  - Alternative-specific constants for modes: These have been editing following a mode share calibration exercise. 
+  - Costs per mode
 - 2) Predictors: These are used to prepare individual and trip attributes for the MNL. For example, you might want to change how the fare for PT is calculated (is it one ticket per bus, or is there a hopper fare?). See [LeedsPtPredictor](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/utilities/predictors/LeedsPtPredictor.java) for an example
 - 3) Mode availability: What modes are available to who? Who has access to a car or a bike. Use [LeedsModeAvailability](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/LeedsModeAvailability.java)
 - 4) Estimator: These are used to calculate the utility of each mode. I base the equations on the MNL model in [Tsoleridis et al. 2022](https://doi.org/10.1016/j.tra.2022.08.016). Each mode has a utility estimator (for example [LeedsCarUtilityEstimator](https://github.com/Hussein-Mahfouz/matsim-drt/blob/main/matsim-leeds/src/main/java/com/husseinmahfouz/matsim/dmc/mode_choice/utilities/estimators/LeedsCarUtilityEstimator.java)
@@ -167,7 +164,7 @@ This is the constraint applied in eqasim (see [here](https://github.com/eqasim-o
 **How it works:**
 
 - Tracks **cumulative per-person rejection history** across all iterations (requests and rejections)
-- During replanning, calculates rejection probability for each person using **Bayesian smoothing**:
+- During replanning, calculates rejection probability for each person using **smoothing**:
     - Prior: 10 virtual attempts with 1 rejection → 10% baseline rejection probability
     - Posterior: (priorRejections + observedRejections) / (priorRequests + observedRequests)
 - **Grace period:** DRT remains available until person has ≥3 attempts (configurable via --min-attempts)
@@ -182,7 +179,7 @@ This is the constraint applied in eqasim (see [here](https://github.com/eqasim-o
 
 **Modification:**
 
-As far as I can tell, the default implementation in eqasim computes rejection Probability = rejections / offers (or rejections / attempts) with no prior or decay. So a single rejection on the first attempt makes the probability 1.0 and will exclude DRT permanently (it will not be available in the next iteration, so there won't be another attempt to request DRT, and the rejection probability will stay 100%). I think this is too rigid, and could lead to an underestimation of DRT demand. To relax it, I applied the smoothing technique described above. The table below shows the effect of this technique:
+As far as I can tell, the default implementation in eqasim computes rejection Probability = rejections / attempts, with no prior or decay. So a single rejection on the first attempt makes the probability of rejection 100% and will exclude DRT permanently (it will not be available in the next iteration, so there won't be another attempt to request DRT, and the rejection probability will stay 100%). I think this is too rigid, and could lead to an underestimation of DRT demand. To relax it, I applied the smoothing technique described above. The table below shows the effect of this technique:
 
 Le's say we have:
 --prior-requests: 10
@@ -191,7 +188,7 @@ Le's say we have:
 | **Experience** | **Without Smoothing** | **Problem** | **With Smoothing** | **Benefit** |
 | --- | --- | --- |--- | --- | 
 | 0 attempts | 0/0 = undefined | No default assumption |  (1+0)/(10+0) = **10%** | Realistic baseline, not 0% |
-| 1 attempt, 1 rejection | 1/1 = **100%** | Permanent DRT ban after single rejection | (1+1)/(10+1) = **18%** | No permanent ban! |
+| 1 attempt, 1 rejection | 1/1 = **100%** | Permanent DRT ban after single rejection | (1+1)/(10+1) = **18%** | No permanent ban |
 | 2 attempts, 2 rejections | 2/2 = **100%** | Still banned forever | (1+2)/(10+2) = **25%** | Gradual increase |
 
 
